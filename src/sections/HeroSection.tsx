@@ -37,7 +37,7 @@ const services = [
 ];
 
 const highlights = [
-  "10+ years of financial consulting experience",
+  "25+ years of financial consulting experience",
   "JCI President, Karaikal (2017)",
   "HRD Trainer — 1000+ people trained",
 ];
