@@ -9,6 +9,45 @@ import { calculateStar, CityTier, StarPlan, STAR_PLAN_LABELS } from "@/lib/calcu
 import { downloadCalculatorPDF } from "@/lib/pdfExport";
 import { shareOnWhatsApp, formatINR } from "@/lib/whatsappShare";
 
+const PLAN_BENEFITS: Record<StarPlan, string[]> = {
+  familyOptima: [
+    "Room Rent: Single Standard A/C room limit",
+    "No Claim Bonus: Up to 100% of Sum Insured",
+    "Health Checkup: Included annually",
+    "Restore Benefit: 3 times automatic restoration (100% each)",
+  ],
+  redCarpet: [
+    "Entry Age: 60 to 75 Years (no pre-insurance screening)",
+    "Co-payment: 30% co-payment on all claims",
+    "Sub-limits: Specific caps on treatments and ICU charges",
+    "Outpatient: OPD doctor consultations at network hospitals",
+  ],
+  youngStar: [
+    "Entry Age: 18 to 40 Years",
+    "Co-payment: 0% co-payment (fully covered)",
+    "Room Rent: No sub-limits (choose any room type)",
+    "Automatic Restoration: 100% restoration on exhaustion",
+  ],
+  comprehensive: [
+    "Room Rent: Private single A/C room (no cap)",
+    "Special Coverage: Delivery expenses, dental, & ophthalmic",
+    "No Claim Bonus: 50% first year, up to 100% max",
+    "Out-patient: OPD consultations & tests up to limit",
+  ],
+  superStar: [
+    "Freeze Your Age: Lock entry age for premium calculation",
+    "Unlimited Restoration: Unlimited automatic restoration of Sum Insured",
+    "Unlimited Renewal Bonus: Renewal bonus scales up indefinitely",
+    "No Limits: No sub-limits on room rent or specific treatments",
+  ],
+  valuePlus: [
+    "Affordable Premium: ~20% lower premiums than comparable plans",
+    "Freeze Your Age: Lock entry age for premium calculation",
+    "Premium Return: Return of 1st-year base premium after 5 claim-free years",
+    "Wide Coverage: Floater options and up to ₹25 Lakh Sum Insured",
+  ],
+};
+
 const SI_OPTIONS = [300000, 500000, 1000000, 1500000, 2500000, 5000000, 10000000];
 const DEFAULTS = {
   eldestAge: 35, members: 2, sumInsured: 500000,
@@ -25,7 +64,26 @@ export default function StarHealthCalculator() {
     { name: "GST (18%)", value: result.gst, fill: "hsl(174, 63%, 40%)" },
   ];
 
-  const summary = `Star Health ${STAR_PLAN_LABELS[state.plan]} Estimate\nMembers: ${state.members} | Eldest Age: ${state.eldestAge}\nSum Insured: ₹${formatINR(state.sumInsured)}\nAnnual Premium: ₹${formatINR(result.annualPremium)}`;
+  const summary = `👋 *Hello JC.HGF.PA.SARAVANAN,*
+
+I just estimated a health insurance premium using your Star Health Calculator:
+
+📋 *STAR HEALTH PLAN: ${STAR_PLAN_LABELS[state.plan]}*
+---------------------------------------
+👤 *Age of Eldest Member:* ${state.eldestAge} Years
+👥 *Total Members Covered:* ${state.members}
+🛡️ *Sum Insured (Cover):* ₹${formatINR(state.sumInsured)}
+📍 *City Tier:* ${state.tier === "metro" ? "Metro" : "Non-Metro"}
+⚠️ *Pre-existing Conditions:* ${state.preExisting ? "Yes" : "No"}
+
+📊 *ESTIMATED PREMIUMS:*
+• *Base Premium:* ₹${formatINR(result.basePremium)}
+• *PED Loading (if any):* ₹${formatINR(result.loading)}
+• *GST (18%):* ₹${formatINR(result.gst)}
+• *Total Annual Premium:* ₹${formatINR(result.annualPremium)}
+• *Monthly Equivalent:* ₹${formatINR(result.monthlyPremium)}
+---------------------------------------
+Please contact me to share the policy brochure and start my application.`;
 
   const onDownload = () =>
     downloadCalculatorPDF({
@@ -106,6 +164,18 @@ export default function StarHealthCalculator() {
             checked={state.preExisting}
             onCheckedChange={(v) => setState({ ...state, preExisting: v })}
           />
+        </div>
+
+        <div className="rounded-xl border border-[hsl(14,70%,42%)]/15 bg-[hsl(14,70%,98%)] p-4">
+          <h5 className="text-xs font-bold uppercase tracking-wider text-[hsl(14,70%,42%)]">Key Plan Benefits</h5>
+          <ul className="mt-2 space-y-1.5">
+            {PLAN_BENEFITS[state.plan].map((benefit, i) => (
+              <li key={i} className="flex items-start gap-2 text-xs text-[hsl(14,70%,25%)]">
+                <span className="mt-1 text-[hsl(14,70%,42%)]">•</span>
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 

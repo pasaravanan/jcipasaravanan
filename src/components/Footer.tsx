@@ -20,7 +20,10 @@ const services = [
 ];
 
 const Footer = () => (
-  <footer style={{ background: "linear-gradient(135deg, hsl(222,68%,14%) 0%, hsl(222,62%,18%) 100%)" }}>
+  <footer
+    className="pb-16 md:pb-0"
+    style={{ background: "linear-gradient(135deg, hsl(222,68%,14%) 0%, hsl(222,62%,18%) 100%)" }}
+  >
     {/* Gold top line */}
     <div className="h-[2px]" style={{ background: "linear-gradient(90deg, transparent, hsl(38,71%,47%), transparent)" }} />
 
@@ -135,7 +138,7 @@ const Footer = () => (
           <li className="flex items-start gap-3">
             <MapPin size={14} className="mt-0.5 shrink-0" style={{ color: "hsl(38,78%,55%)" }} />
             <p className="text-[13px] text-white/55 leading-relaxed">
-              Atchaya, LIC Premium Point,<br />Karaikal – 609602
+              Atchaya, LIC Premium Point,<br />Anantham Illam, 22, Besant Nagar,<br />Karaikal – 609602
             </p>
           </li>
         </ul>

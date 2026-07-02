@@ -17,32 +17,77 @@ export default function UTICalculator() {
   const [state, setState] = useState(DEFAULTS);
   const result = useMemo(() => calculateUTI(state), [state]);
 
-  const summary = `UTI Mutual Fund ${state.mode === "sip" ? "SIP" : "Lump Sum"} Estimate\n${state.mode === "sip" ? `Monthly: ₹${formatINR(state.amount)}` : `Investment: ₹${formatINR(state.amount)}`} | ${state.years}y @ ${state.ratePct}%\nInvested: ₹${formatINR(result.invested)}\nMaturity: ₹${formatINR(result.maturity)}\nReturns: ₹${formatINR(result.returns)}`;
+  const summary = `👋 *Hello JC.HGF.PA.SARAVANAN,*
 
-  const onDownload = () =>
-    downloadCalculatorPDF({
-      title: `UTI Mutual Fund ${state.mode === "sip" ? "SIP" : "Lump Sum"} Projection`,
+I just projected a mutual fund investment using your UTI Calculator:
+
+📋 *UTI INVESTMENT: ${
+    state.mode === "sip" ? "Monthly SIP" : state.mode === "lumpsum" ? "Lump Sum" : "Retirement Pension Planner"
+  }*
+---------------------------------------
+💰 *${state.mode === "sip" ? "Monthly SIP Amount" : state.mode === "lumpsum" ? "Lump Sum Amount" : "Target Monthly Pension"}:* ₹${formatINR(state.amount)}
+⏳ *Duration:* ${state.years} Years
+📈 *Expected Return Rate:* ${state.ratePct}% p.a.
+${state.mode === "sip" && state.stepUpPct ? `⚡ *Annual Step-up:* ${state.stepUpPct}%\n` : ""}
+📊 *ESTIMATED PROJECTIONS:*
+• *${state.mode === "retirement" ? "Required Monthly SIP" : "Total Principal Invested"}:* ₹${formatINR(state.mode === "retirement" ? (result.requiredSIP || 0) : result.invested)}
+• *${state.mode === "retirement" ? "Target Retirement Corpus" : "Expected Maturity Value"}:* ₹${formatINR(result.maturity)}
+• *Projected Growth/Returns:* ₹${formatINR(result.returns)}
+---------------------------------------
+Please contact me to help plan my mutual fund investments.`;
+
+  const onDownload = () => {
+    const isRetirement = state.mode === "retirement";
+    return downloadCalculatorPDF({
+      title: isRetirement ? "UTI Retirement Pension Estimate" : `UTI Mutual Fund ${state.mode === "sip" ? "SIP" : "Lump Sum"} Projection`,
       brand: "UTI",
       inputs: [
-        { label: "Mode", value: state.mode === "sip" ? "Monthly SIP" : "Lump Sum" },
+        { label: "Mode", value: isRetirement ? "Retirement Pension" : state.mode === "sip" ? "Monthly SIP" : "Lump Sum" },
         {
-          label: state.mode === "sip" ? "Monthly Investment" : "Investment Amount",
+          label: isRetirement ? "Target Monthly Pension" : state.mode === "sip" ? "Monthly Investment" : "Investment Amount",
           value: `₹ ${formatINR(state.amount)}`,
         },
-        { label: "Duration", value: `${state.years} years` },
+        { label: isRetirement ? "Years to Retirement" : "Duration", value: `${state.years} years` },
         { label: "Expected Return", value: `${state.ratePct}% p.a.` },
         ...(state.mode === "sip" && state.stepUpPct
           ? [{ label: "Annual Step-up", value: `${state.stepUpPct}%` }]
           : []),
       ],
-      results: [
-        { label: "Total Invested", value: result.invested },
-        { label: "Estimated Returns", value: result.returns },
-        { label: "Maturity Value", value: result.maturity, highlight: true },
-      ],
-      disclaimer:
-        "Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Returns shown are indicative projections at the assumed rate and not guaranteed.",
+      results: isRetirement
+        ? [
+            { label: "Target Monthly Pension", value: state.amount },
+            { label: "Target Retirement Corpus", value: result.maturity },
+            { label: "Required Monthly SIP", value: result.requiredSIP || 0, highlight: true },
+            { label: "Total Principal Invested", value: result.invested },
+            { label: "Estimated Return/Growth", value: result.returns },
+          ]
+        : [
+            { label: "Total Invested", value: result.invested },
+            { label: "Estimated Returns", value: result.returns },
+            { label: "Maturity Value", value: result.maturity, highlight: true },
+          ],
+      disclaimer: isRetirement
+        ? "UTI Retirement Planning projections assume a safe withdrawal rate of 7% p.a. on the accumulated corpus post-retirement. Mutual fund investments are subject to market risks."
+        : "Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Returns shown are indicative projections at the assumed rate and not guaranteed.",
     });
+  };
+
+  const rows = useMemo(() => {
+    if (state.mode === "retirement") {
+      return [
+        { label: "Target Monthly Pension", value: state.amount },
+        { label: "Target Retirement Corpus", value: result.maturity },
+        { label: "Required Monthly SIP", value: result.requiredSIP || 0, highlight: true },
+        { label: "Total Invested (Principal)", value: result.invested },
+        { label: "Projected Wealth Gain", value: result.returns },
+      ];
+    }
+    return [
+      { label: "Total Invested", value: result.invested },
+      { label: "Estimated Returns", value: result.returns },
+      { label: "Maturity Value", value: result.maturity, highlight: true },
+    ];
+  }, [state.mode, state.amount, result]);
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
@@ -52,24 +97,33 @@ export default function UTICalculator() {
           <RadioGroup
             value={state.mode}
             onValueChange={(v) => setState({ ...state, mode: v as UTIMode })}
-            className="mt-2 grid grid-cols-2 gap-3"
+            className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
-            {(["sip", "lumpsum"] as UTIMode[]).map((m) => (
-              <label
-                key={m}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 transition-colors ${
-                  state.mode === m ? "border-primary bg-primary/5" : "border-border"
-                }`}
-              >
-                <RadioGroupItem value={m} id={`uti-${m}`} />
-                <span className="text-sm font-medium">{m === "sip" ? "Monthly SIP" : "Lump Sum"}</span>
-              </label>
-            ))}
+            {(["sip", "lumpsum", "retirement"] as UTIMode[]).map((m) => {
+              const labelText = m === "sip" ? "Monthly SIP" : m === "lumpsum" ? "Lump Sum" : "Retirement Pension";
+              return (
+                <label
+                  key={m}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border p-3 transition-colors ${
+                    state.mode === m ? "border-primary bg-primary/5" : "border-border"
+                  }`}
+                >
+                  <RadioGroupItem value={m} id={`uti-${m}`} />
+                  <span className="text-sm font-medium">{labelText}</span>
+                </label>
+              );
+            })}
           </RadioGroup>
         </div>
 
         <div>
-          <Label>{state.mode === "sip" ? "Monthly Amount (₹)" : "Investment Amount (₹)"}</Label>
+          <Label>
+            {state.mode === "sip"
+              ? "Monthly Amount (₹)"
+              : state.mode === "lumpsum"
+              ? "Investment Amount (₹)"
+              : "Target Monthly Pension (₹)"}
+          </Label>
           <Input
             type="number"
             min={500}
@@ -81,23 +135,43 @@ export default function UTICalculator() {
           <p className="mt-1 text-xs text-muted-foreground">₹ {formatINR(state.amount)}</p>
         </div>
 
-        <SliderField label="Duration" value={state.years} min={1} max={35} suffix=" yrs"
-          onChange={(v) => setState({ ...state, years: v })} />
-        <SliderField label="Expected Return" value={state.ratePct} min={6} max={20} step={0.5} suffix="%"
-          onChange={(v) => setState({ ...state, ratePct: v })} />
+        <SliderField
+          label={state.mode === "retirement" ? "Years to Retirement" : "Duration"}
+          value={state.years}
+          min={1}
+          max={35}
+          suffix=" yrs"
+          onChange={(v) => setState({ ...state, years: v })}
+        />
+
+        <SliderField
+          label={state.mode === "retirement" ? "Expected Return (Accumulation)" : "Expected Return"}
+          value={state.ratePct}
+          min={6}
+          max={20}
+          step={0.5}
+          suffix="%"
+          onChange={(v) => setState({ ...state, ratePct: v })}
+        />
+
         {state.mode === "sip" && (
           <SliderField label="Annual Step-up" value={state.stepUpPct} min={0} max={20} suffix="%"
             onChange={(v) => setState({ ...state, stepUpPct: v })} />
+        )}
+
+        {state.mode === "retirement" && (
+          <div className="rounded-xl border border-[hsl(170,72%,28%)]/15 bg-[hsl(170,72%,98%)] p-4 text-xs text-[hsl(170,72%,25%)] space-y-1">
+            <h5 className="font-bold uppercase tracking-wider text-[hsl(170,72%,28%)] mb-1 text-[10px]">Retirement Pension Planner</h5>
+            <p>• <strong>Target Pension:</strong> Payout expected after retirement.</p>
+            <p>• <strong>Target Corpus:</strong> Estimated retirement fund needed, assuming a safe withdrawal rate of 7% per annum.</p>
+            <p>• <strong>Required Monthly SIP:</strong> The amount you need to invest monthly starting today to reach your target corpus by retirement.</p>
+          </div>
         )}
       </div>
 
       <ResultCard
         brand="UTI"
-        rows={[
-          { label: "Total Invested", value: result.invested },
-          { label: "Estimated Returns", value: result.returns },
-          { label: "Maturity Value", value: result.maturity, highlight: true },
-        ]}
+        rows={rows}
         chart={
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={result.yearlyBreakdown}>
@@ -111,7 +185,11 @@ export default function UTICalculator() {
             </LineChart>
           </ResponsiveContainer>
         }
-        disclaimer="Mutual fund investments are subject to market risks. Projections assume a constant annual return and do not guarantee actual performance."
+        disclaimer={
+          state.mode === "retirement"
+            ? "UTI Retirement Planning projections assume a safe withdrawal rate of 7% p.a. on the accumulated corpus post-retirement. Mutual fund investments are subject to market risks."
+            : "Mutual fund investments are subject to market risks. Projections assume a constant annual return and do not guarantee actual performance."
+        }
         onDownload={onDownload}
         onShare={() => shareOnWhatsApp(summary)}
         onReset={() => setState(DEFAULTS)}

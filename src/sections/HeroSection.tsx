@@ -25,7 +25,7 @@ function useCountUp(target: number, duration = 1500, active = false) {
 
 const stats = [
   { target: 500,  suffix: "+", label: "Families Secured" },
-  { target: 10,   suffix: "+", label: "Years Experience" },
+  { target: 25,   suffix: "+", label: "Years Experience" },
   { target: 3,    suffix: "",  label: "Trusted Brands" },
   { target: 1000, suffix: "+", label: "People Trained" },
 ];
@@ -37,7 +37,7 @@ const services = [
 ];
 
 const highlights = [
-  "10+ years of financial consulting experience",
+  "25+ years of financial consulting experience",
   "JCI President, Karaikal (2017)",
   "HRD Trainer — 1000+ people trained",
 ];
@@ -53,7 +53,7 @@ export default function HeroSection() {
   }, []);
 
   const c0 = useCountUp(500,  1400, active);
-  const c1 = useCountUp(10,   900,  active);
+  const c1 = useCountUp(25,   900,  active);
   const c2 = useCountUp(3,    600,  active);
   const c3 = useCountUp(1000, 1800, active);
   const counts = [c0, c1, c2, c3];

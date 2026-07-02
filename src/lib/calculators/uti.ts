@@ -1,10 +1,10 @@
-// UTI Mutual Fund - SIP / Lump Sum calculator
+// UTI Mutual Fund - SIP / Lump Sum / Retirement calculator
 
-export type UTIMode = "sip" | "lumpsum";
+export type UTIMode = "sip" | "lumpsum" | "retirement";
 
 export interface UTIInput {
   mode: UTIMode;
-  amount: number; // monthly for SIP, principal for lumpsum
+  amount: number; // monthly for SIP, principal for lumpsum, target monthly pension for retirement
   years: number;
   ratePct: number; // annual %
   stepUpPct?: number; // yearly step-up for SIP
@@ -14,6 +14,7 @@ export interface UTIResult {
   invested: number;
   maturity: number;
   returns: number;
+  requiredSIP?: number;
   yearlyBreakdown: { year: number; invested: number; value: number }[];
 }
 
@@ -31,6 +32,34 @@ export function calculateUTI(input: UTIInput): UTIResult {
     }
     const maturity = Math.round(value);
     return { invested: amount, maturity, returns: maturity - amount, yearlyBreakdown };
+  }
+
+  if (mode === "retirement") {
+    // Target retirement corpus: assuming 7% safe withdrawal rate post-retirement
+    const targetPension = amount;
+    const corpusRequired = Math.round((targetPension * 12) / 0.07);
+    
+    // SIP accumulation formula: S = corpus * r / ((1+r)^n - 1) / (1+r)
+    const months = years * 12;
+    const rateFactor = Math.pow(1 + monthlyRate, months);
+    const requiredSIP = Math.round((corpusRequired * monthlyRate) / ((rateFactor - 1) * (1 + monthlyRate)));
+    
+    const invested = requiredSIP * 12 * years;
+    
+    for (let y = 1; y <= years; y++) {
+      const monthsAccrued = y * 12;
+      const yRateFactor = Math.pow(1 + monthlyRate, monthsAccrued);
+      const value = Math.round(requiredSIP * ((yRateFactor - 1) / monthlyRate) * (1 + monthlyRate));
+      yearlyBreakdown.push({ year: y, invested: requiredSIP * 12 * y, value });
+    }
+
+    return {
+      invested,
+      maturity: corpusRequired,
+      returns: corpusRequired - invested,
+      requiredSIP,
+      yearlyBreakdown,
+    };
   }
 
   // SIP with optional yearly step-up

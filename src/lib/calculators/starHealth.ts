@@ -1,6 +1,6 @@
 // Star Health premium indicative calculator
 
-export type StarPlan = "familyOptima" | "redCarpet" | "youngStar" | "comprehensive";
+export type StarPlan = "familyOptima" | "redCarpet" | "youngStar" | "comprehensive" | "superStar" | "valuePlus";
 export type CityTier = "metro" | "nonMetro";
 
 export interface StarInput {
@@ -25,6 +25,8 @@ export const STAR_PLAN_LABELS: Record<StarPlan, string> = {
   redCarpet: "Senior Citizen Red Carpet",
   youngStar: "Young Star",
   comprehensive: "Comprehensive",
+  superStar: "Super Star (New)",
+  valuePlus: "Value Plus (New)",
 };
 
 // Base rate per ₹100,000 SI by age band (indicative annual rate for 1 adult)
@@ -43,6 +45,8 @@ const PLAN_FACTOR: Record<StarPlan, number> = {
   redCarpet: 1.35,
   youngStar: 0.85,
   comprehensive: 1.25,
+  superStar: 1.45,
+  valuePlus: 0.80,
 };
 
 const TIER_FACTOR: Record<CityTier, number> = {

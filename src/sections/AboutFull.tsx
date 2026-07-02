@@ -100,7 +100,7 @@ const AboutFull = () => (
             }}
           >
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[hsl(222,68%,15%)]">Experience</p>
-            <p className="text-sm font-bold text-[hsl(222,68%,15%)]">10+ Years</p>
+            <p className="text-sm font-bold text-[hsl(222,68%,15%)]">25+ Years</p>
           </motion.div>
         </motion.div>
 
