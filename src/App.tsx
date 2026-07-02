@@ -23,6 +23,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUpload from "./pages/admin/AdminUpload";
 import AdminGallery from "./pages/admin/AdminGallery";
 import AdminInstagram from "./pages/admin/AdminInstagram";
+import AdminTestimonials from "./pages/admin/AdminTestimonials";
 import AdminProtectedRoute from "./components/admin/AdminProtectedRoute";
 
 const PublicSite = () => (
@@ -71,6 +72,10 @@ const App = () => (
         <Route
           path="/admin/instagram"
           element={<AdminProtectedRoute><AdminInstagram /></AdminProtectedRoute>}
+        />
+        <Route
+          path="/admin/testimonials"
+          element={<AdminProtectedRoute><AdminTestimonials /></AdminProtectedRoute>}
         />
         <Route path="*" element={<PublicSite />} />
       </Routes>

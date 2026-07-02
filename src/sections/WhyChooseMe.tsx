@@ -3,7 +3,7 @@ import { Award, Users, Brain, HeartHandshake, Lightbulb, CheckCircle2, TrendingU
 
 const bigStats = [
   { value: "500+", label: "Families Secured",    icon: Users,      color: "hsl(222,68%,22%)" },
-  { value: "10+",  label: "Years Experience",     icon: Clock,      color: "hsl(38,71%,42%)"  },
+  { value: "25+",  label: "Years Experience",     icon: Clock,      color: "hsl(38,71%,42%)"  },
   { value: "3",    label: "Trusted Brands",       icon: Star,       color: "hsl(170,72%,28%)" },
   { value: "1000+",label: "People Trained",       icon: TrendingUp, color: "hsl(14,70%,42%)"  },
 ];
