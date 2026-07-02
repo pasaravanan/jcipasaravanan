@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Upload, Images, Instagram, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Upload, Images, Instagram, LogOut, Menu, X, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminSession } from "@/hooks/useAdmin";
@@ -10,6 +10,7 @@ const items = [
   { to: "/admin/upload", label: "Upload Images", icon: Upload },
   { to: "/admin/gallery", label: "Manage Gallery", icon: Images },
   { to: "/admin/instagram", label: "Manage Instagram", icon: Instagram },
+  { to: "/admin/testimonials", label: "Manage Reviews", icon: MessageSquare },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
