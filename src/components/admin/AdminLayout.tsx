@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Upload, Images, Instagram, LogOut, Menu, X, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Upload, Images, Instagram, LogOut, Menu, X, MessageSquare, BarChart3 } from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminSession } from "@/hooks/useAdmin";
@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 const items = [
   { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/admin/upload", label: "Upload Images", icon: Upload },
   { to: "/admin/gallery", label: "Manage Gallery", icon: Images },
   { to: "/admin/instagram", label: "Manage Instagram", icon: Instagram },

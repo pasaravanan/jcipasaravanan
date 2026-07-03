@@ -80,7 +80,7 @@ Please contact me to discuss the official quote and benefits.`;
 
   const rows = useMemo(() => {
     const isSingle = ["jeevanShanti", "saralPension", "jeevanUtsavSingle", "jeevanSathiSingle", "singlePremiumEndowment"].includes(state.plan);
-    const list = [
+    const list: import("./ResultCard").ResultRow[] = [
       { label: isSingle ? "Single Premium" : "Annual Premium", value: result.annualPremium },
       ...(isSingle ? [] : [{ label: "Monthly Premium", value: result.monthlyPremium }]),
       { label: isSingle ? "Total Invested" : "Total Paid Over Term", value: result.totalPremium },

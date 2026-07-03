@@ -122,6 +122,93 @@ export type Database = {
         }
         Relationships: []
       }
+      visitor_pageviews: {
+        Row: {
+          created_at: string
+          id: string
+          page_path: string | null
+          page_url: string | null
+          referrer: string | null
+          session_id: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          page_path?: string | null
+          page_url?: string | null
+          referrer?: string | null
+          session_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          page_path?: string | null
+          page_url?: string | null
+          referrer?: string | null
+          session_id?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
+      visitor_sessions: {
+        Row: {
+          browser: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          device_type: string | null
+          duration_seconds: number
+          id: string
+          is_bounce: boolean
+          landing_page: string | null
+          last_seen_at: string
+          os: string | null
+          page_views: number
+          referrer: string | null
+          session_id: string
+          started_at: string
+          visitor_id: string
+        }
+        Insert: {
+          browser?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device_type?: string | null
+          duration_seconds?: number
+          id?: string
+          is_bounce?: boolean
+          landing_page?: string | null
+          last_seen_at?: string
+          os?: string | null
+          page_views?: number
+          referrer?: string | null
+          session_id: string
+          started_at?: string
+          visitor_id: string
+        }
+        Update: {
+          browser?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device_type?: string | null
+          duration_seconds?: number
+          id?: string
+          is_bounce?: boolean
+          landing_page?: string | null
+          last_seen_at?: string
+          os?: string | null
+          page_views?: number
+          referrer?: string | null
+          session_id?: string
+          started_at?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
