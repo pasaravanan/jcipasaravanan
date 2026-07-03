@@ -25,6 +25,8 @@ import AdminGallery from "./pages/admin/AdminGallery";
 import AdminInstagram from "./pages/admin/AdminInstagram";
 import AdminTestimonials from "./pages/admin/AdminTestimonials";
 import AdminProtectedRoute from "./components/admin/AdminProtectedRoute";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import VisitorTracker from "./components/VisitorTracker";
 
 const PublicSite = () => (
   <div className="flex min-h-screen flex-col">
@@ -54,6 +56,7 @@ const App = () => (
     <Toaster />
     <Sonner />
     <BrowserRouter>
+      <VisitorTracker />
       <Routes>
         <Route path="/" element={<PublicSite />} />
         <Route path="/admin" element={<AdminLogin />} />
@@ -76,6 +79,10 @@ const App = () => (
         <Route
           path="/admin/testimonials"
           element={<AdminProtectedRoute><AdminTestimonials /></AdminProtectedRoute>}
+        />
+        <Route
+          path="/admin/analytics"
+          element={<AdminProtectedRoute><AdminAnalytics /></AdminProtectedRoute>}
         />
         <Route path="*" element={<PublicSite />} />
       </Routes>
