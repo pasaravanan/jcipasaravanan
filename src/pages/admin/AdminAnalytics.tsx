@@ -10,6 +10,10 @@ import {
   Search,
   ArrowUp,
   ArrowDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
 } from "lucide-react";
 import {
   AreaChart,
@@ -85,6 +89,12 @@ export default function AdminAnalytics() {
   const [deviceFilter, setDeviceFilter] = useState<string>("all");
   const [sortKey, setSortKey] = useState<keyof Session>("started_at");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(25);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query, deviceFilter, sortKey, sortDir]);
 
   const fetchAll = async () => {
     const since = new Date(Date.now() - 30 * DAY_MS).toISOString();
@@ -261,6 +271,31 @@ export default function AdminAnalytics() {
     });
     return rows;
   }, [sessions, query, deviceFilter, sortKey, sortDir]);
+
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+
+  const paginatedVisitors = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filtered.slice(start, start + itemsPerPage);
+  }, [filtered, currentPage, itemsPerPage]);
+
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxVisible = 5;
+    if (totalPages <= maxVisible) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      let start = Math.max(1, currentPage - 2);
+      let end = Math.min(totalPages, currentPage + 2);
+      if (currentPage <= 3) {
+        end = Math.min(totalPages, 5);
+      } else if (currentPage >= totalPages - 2) {
+        start = Math.max(1, totalPages - 4);
+      }
+      for (let i = start; i <= end; i++) pages.push(i);
+    }
+    return pages;
+  };
 
   const exportCsv = () => {
     const header = [
@@ -647,7 +682,7 @@ export default function AdminAnalytics() {
                   </td>
                 </tr>
               ) : (
-                filtered.slice(0, 200).map((s) => (
+                paginatedVisitors.map((s) => (
                   <tr key={s.id} className="border-b border-neutral-100 hover:bg-neutral-50">
                     <td className="py-2.5 px-2 text-neutral-700 whitespace-nowrap">
                       {new Date(s.started_at).toLocaleString()}
@@ -669,10 +704,102 @@ export default function AdminAnalytics() {
             </tbody>
           </table>
         </div>
-        {filtered.length > 200 && (
-          <p className="mt-3 text-xs text-neutral-500">
-            Showing 200 of {filtered.length} rows — use search/filter to narrow, or export CSV for full list.
-          </p>
+
+        {/* Pagination controls */}
+        {!loading && filtered.length > 0 && (
+          <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-neutral-100 pt-4 sm:flex-row">
+            {/* Left side: showing X to Y of Z */}
+            <div className="text-xs text-neutral-500">
+              Showing{" "}
+              <span className="font-semibold text-neutral-800">
+                {(currentPage - 1) * itemsPerPage + 1}
+              </span>{" "}
+              to{" "}
+              <span className="font-semibold text-neutral-800">
+                {Math.min(currentPage * itemsPerPage, filtered.length)}
+              </span>{" "}
+              of{" "}
+              <span className="font-semibold text-neutral-800">{filtered.length}</span>{" "}
+              visitors
+            </div>
+
+            {/* Middle: controls */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {/* First Page */}
+              <button
+                onClick={() => setCurrentPage(1)}
+                disabled={currentPage === 1}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 transition hover:bg-neutral-50 disabled:pointer-events-none disabled:opacity-40"
+                title="First Page"
+              >
+                <ChevronsLeft className="h-4 w-4" />
+              </button>
+
+              {/* Prev Page */}
+              <button
+                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 transition hover:bg-neutral-50 disabled:pointer-events-none disabled:opacity-40"
+                title="Previous Page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+
+              {/* Page numbers */}
+              {getPageNumbers().map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setCurrentPage(p)}
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-xs font-semibold transition ${
+                    currentPage === p
+                      ? "bg-gradient-to-r from-[hsl(38,71%,47%)] to-[hsl(38,78%,56%)] text-white shadow-md shadow-yellow-600/10"
+                      : "border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+
+              {/* Next Page */}
+              <button
+                onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 transition hover:bg-neutral-50 disabled:pointer-events-none disabled:opacity-40"
+                title="Next Page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              {/* Last Page */}
+              <button
+                onClick={() => setCurrentPage(totalPages)}
+                disabled={currentPage === totalPages}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 transition hover:bg-neutral-50 disabled:pointer-events-none disabled:opacity-40"
+                title="Last Page"
+              >
+                <ChevronsRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Right side: Items per page selector */}
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-neutral-500">Rows per page:</span>
+              <select
+                value={itemsPerPage}
+                onChange={(e) => {
+                  setItemsPerPage(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+                className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs text-neutral-700 focus:border-neutral-400 focus:outline-none"
+              >
+                {[10, 25, 50, 100].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
         )}
       </div>
     </AdminLayout>

@@ -19,6 +19,7 @@ interface Props {
   onDownload: () => void;
   onShare: () => void;
   onReset: () => void;
+  extraActions?: ReactNode;
 }
 
 export default function ResultCard({
@@ -29,6 +30,7 @@ export default function ResultCard({
   onDownload,
   onShare,
   onReset,
+  extraActions,
 }: Props) {
   return (
     <motion.div
@@ -81,6 +83,7 @@ export default function ResultCard({
         >
           <Share2 className="mr-1.5 h-4 w-4" /> WhatsApp
         </Button>
+        {extraActions}
         <Button
           onClick={onReset}
           variant="ghost"

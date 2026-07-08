@@ -69,6 +69,7 @@ Please contact me to help plan my mutual fund investments.`;
       disclaimer: isRetirement
         ? "UTI Retirement Planning projections assume a safe withdrawal rate of 7% p.a. on the accumulated corpus post-retirement. Mutual fund investments are subject to market risks."
         : "Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Returns shown are indicative projections at the assumed rate and not guaranteed.",
+      yearlyBreakdown: result.yearlyBreakdown,
     });
   };
 

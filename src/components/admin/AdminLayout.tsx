@@ -26,10 +26,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   return (
-    <div className="flex min-h-screen bg-neutral-50 bg-mesh-dots">
+    <div className="flex h-screen overflow-hidden bg-neutral-50 bg-mesh-dots">
       {/* Sidebar - desktop (Navy-to-dark-blue gradient with gold details) */}
       <aside
-        className="hidden w-64 flex-col md:flex shadow-2xl relative"
+        className="hidden w-64 flex-col md:flex shadow-2xl h-full flex-shrink-0"
         style={{
           background: "linear-gradient(180deg, #0c142c 0%, #17244a 100%)",
           borderRight: "1px solid rgba(255,255,255,0.06)",
@@ -44,7 +44,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* Navigation list */}
-        <nav className="flex-1 space-y-2.5 p-4">
+        <nav className="flex-1 space-y-2.5 p-4 overflow-y-auto">
           {items.map((it) => (
             <NavLink
               key={it.to}
@@ -121,9 +121,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
 
       {/* Main dashboard content container */}
-      <div className="flex flex-1 flex-col overflow-x-hidden">
+      <div className="flex flex-1 flex-col h-full overflow-hidden">
         <header
-          className="flex items-center justify-between px-5 py-4 md:px-8 border-b relative"
+          className="flex items-center justify-between px-5 py-4 md:px-8 border-b relative z-10 flex-shrink-0"
           style={{
             background: "rgba(255,255,255,0.96)",
             backdropFilter: "blur(12px)",
@@ -149,7 +149,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        <main className="flex-1 p-6 md:p-8">
+        <main className="flex-1 p-6 md:p-8 overflow-y-auto">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
       </div>

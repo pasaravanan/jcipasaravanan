@@ -8,6 +8,203 @@ import ResultCard from "./ResultCard";
 import { calculateLIC, LIC_PLAN_LABELS, LICPlan, LIC_AGE_LIMITS } from "@/lib/calculators/lic";
 import { downloadCalculatorPDF } from "@/lib/pdfExport";
 import { shareOnWhatsApp, formatINR } from "@/lib/whatsappShare";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Sparkles, Coins, Gift, Milestone as MilestoneIcon, ShieldCheck } from "lucide-react";
+
+interface Milestone {
+  year: number;
+  age: number;
+  title: string;
+  description: string;
+  type: "premium" | "payout" | "maturity" | "milestone";
+  amount?: string;
+}
+
+function getPlanMilestones(
+  plan: LICPlan,
+  age: number,
+  sumAssured: number,
+  policyTerm: number,
+  ppt: number,
+  annualPremium: number,
+  totalPremium: number,
+  maturityValue: number,
+  bonusAmount: number
+): Milestone[] {
+  const list: Milestone[] = [];
+  const startAge = age;
+  
+  // Year 0 (Commencement)
+  const isSingle = ["jeevanShanti", "saralPension", "jeevanUtsavSingle", "jeevanSathiSingle", "singlePremiumEndowment"].includes(plan);
+  list.push({
+    year: 0,
+    age: startAge,
+    title: "Policy Commences",
+    description: isSingle 
+      ? `Pay single premium of ₹${formatINR(annualPremium)} (including GST). Policy cover begins immediately.`
+      : `Pay first annual premium of ₹${formatINR(annualPremium)} (including GST). Policy cover begins immediately.`,
+    type: "premium",
+    amount: `₹${formatINR(annualPremium)}`
+  });
+
+  // Premium Paying Years
+  if (!isSingle) {
+    list.push({
+      year: 1,
+      age: startAge + 1,
+      title: "Premium Paying Term Begins",
+      description: `Pay annual premiums of ₹${formatINR(annualPremium)} for a total of ${ppt} years. Your life cover is active.`,
+      type: "premium"
+    });
+  }
+
+  // Payout / Intermediate Milestones
+  if (plan === "moneyback") {
+    const intervals = policyTerm === 20 ? [5, 10, 15] : [5, 10, 15, 20];
+    const amount = sumAssured * 0.20;
+    intervals.forEach(y => {
+      list.push({
+        year: y,
+        age: startAge + y,
+        title: `${y}th Year Survival Payout`,
+        description: `Get guaranteed 20% of Sum Assured. Life cover remains fully active.`,
+        type: "payout",
+        amount: `₹${formatINR(amount)}`
+      });
+    });
+  } else if (plan === "childrenMoneyBack") {
+    const ages = [18, 20, 22];
+    const amount = sumAssured * 0.20;
+    ages.forEach(a => {
+      if (a > startAge && a < startAge + policyTerm) {
+        const y = a - startAge;
+        list.push({
+          year: y,
+          age: a,
+          title: `Education Milestone (Age ${a})`,
+          description: `Get guaranteed 20% of Sum Assured for child's higher education or career.`,
+          type: "payout",
+          amount: `₹${formatINR(amount)}`
+        });
+      }
+    });
+  } else if (plan === "jeevanTarun") {
+    const amount = sumAssured * 0.15;
+    for (let a = 20; a <= 24; a++) {
+      if (a > startAge && a < startAge + policyTerm) {
+        const y = a - startAge;
+        list.push({
+          year: y,
+          age: a,
+          title: `Academic Survival Payout (Age ${a})`,
+          description: `Get 15% of Sum Assured annually for child's professional studies.`,
+          type: "payout",
+          amount: `₹${formatINR(amount)}`
+        });
+      }
+    }
+  } else if (plan === "bimaLakshmi") {
+    const years = [policyTerm - 4, policyTerm - 2];
+    const amount = sumAssured * 0.15;
+    years.forEach(y => {
+      if (y > 0) {
+        list.push({
+          year: y,
+          age: startAge + y,
+          title: `Survival Payout (Term - ${policyTerm - y} Years)`,
+          description: `Get guaranteed 15% of Sum Assured. Specially reserved for female empowerment benefits.`,
+          type: "payout",
+          amount: `₹${formatINR(amount)}`
+        });
+      }
+    });
+  } else if (plan === "jeevanUmang") {
+    const payoutAmount = sumAssured * 0.08;
+    list.push({
+      year: ppt + 1,
+      age: startAge + ppt + 1,
+      title: "Guaranteed Annual Lifetime Income Begins",
+      description: `Receive a guaranteed 8% of Sum Assured (₹${formatINR(payoutAmount)}) annually. This payout repeats every year for life (up to age 100).`,
+      type: "payout",
+      amount: `₹${formatINR(payoutAmount)}/yr`
+    });
+  } else if (plan === "jeevanUtsav" || plan === "jeevanUtsavSingle") {
+    const payoutAmount = sumAssured * 0.10;
+    list.push({
+      year: ppt + 2,
+      age: startAge + ppt + 2,
+      title: "Guaranteed Lifetime Income Begins",
+      description: `Receive a guaranteed 10% of Sum Assured (₹${formatINR(payoutAmount)}) annually. Payout starts from year ${ppt + 2} onwards and continues for life.`,
+      type: "payout",
+      amount: `₹${formatINR(payoutAmount)}/yr`
+    });
+  } else if (plan === "jeevanShanti") {
+    list.push({
+      year: policyTerm,
+      age: startAge + policyTerm,
+      title: "Guaranteed Lifetime Pension Begins",
+      description: `Your chosen deferment period of ${policyTerm} years ends. Receive an estimated guaranteed annual pension of ₹${formatINR(bonusAmount)} for life.`,
+      type: "payout",
+      amount: `₹${formatINR(bonusAmount)}/yr`
+    });
+  } else if (plan === "saralPension") {
+    list.push({
+      year: 1,
+      age: startAge + 1,
+      title: "Immediate Annual Pension Commences",
+      description: `Get a guaranteed immediate pension of ₹${formatINR(bonusAmount)} annually, paid for life starting from Year 1.`,
+      type: "payout",
+      amount: `₹${formatINR(bonusAmount)}/yr`
+    });
+  }
+
+  // Maturity Milestone
+  const isTerm = plan === "term";
+  const isIncomePlan = ["jeevanUmang", "jeevanUtsav", "jeevanUtsavSingle", "jeevanShanti", "saralPension"].includes(plan);
+
+  if (isTerm) {
+    list.push({
+      year: policyTerm,
+      age: startAge + policyTerm,
+      title: "Policy Term Ends",
+      description: `The policy term of ${policyTerm} years completes. Life cover ends. As this is a pure protection term plan, no maturity amount is paid.`,
+      type: "maturity",
+      amount: "₹0"
+    });
+  } else if (isIncomePlan) {
+    list.push({
+      year: policyTerm,
+      age: startAge + policyTerm,
+      title: "Estimated Cash Value / Maturity",
+      description: `At year ${policyTerm}, the estimated surrender cash value of the policy stands at ₹${formatINR(maturityValue)}. Total premiums paid: ₹${formatINR(totalPremium)}. Net Gain: ₹${formatINR(maturityValue - totalPremium)}.`,
+      type: "maturity",
+      amount: `₹${formatINR(maturityValue)}`
+    });
+  } else {
+    let matDesc = `At maturity, receive Sum Assured of ₹${formatINR(sumAssured)} + accumulated bonus/additions of ₹${formatINR(bonusAmount)}. Total maturity payout: ₹${formatINR(maturityValue)}.`;
+    if (plan === "jeevanAnand") {
+      matDesc += ` Additionally, Jeevan Anand provides FREE lifetime cover of ₹${formatINR(sumAssured)} post-maturity. Your nominees will receive ₹${formatINR(sumAssured)} on death, even after you've collected the maturity payout.`;
+    }
+    list.push({
+      year: policyTerm,
+      age: startAge + policyTerm,
+      title: "Maturity Payout",
+      description: matDesc,
+      type: "maturity",
+      amount: `₹${formatINR(maturityValue)}`
+    });
+  }
+
+  return list;
+}
 
 const DEFAULTS = { age: 30, sumAssured: 1000000, policyTerm: 20, premiumPayingTerm: 20, plan: "endowment" as LICPlan };
 
@@ -75,6 +272,7 @@ Please contact me to discuss the official quote and benefits.`;
       ],
       disclaimer:
         "Indicative values based on illustrative bonus rates. Actual premium & maturity as per official LIC policy quote and prevailing bonus declared by LIC of India.",
+      yearlyBreakdown: result.yearlyBreakdown,
     });
   };
 
@@ -302,6 +500,82 @@ Please contact me to discuss the official quote and benefits.`;
             onChange={(v) => setState({ ...state, premiumPayingTerm: v })}
           />
         )}
+
+        {/* Payout Milestones & Detailed Benefits Trigger */}
+        <div className="pt-3 pb-2">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button className="w-full h-12 bg-[#0c142c] hover:bg-[#c9922a] text-white font-semibold rounded-xl shadow-md transition-all duration-300 flex items-center justify-center gap-2 group border border-transparent">
+                <Sparkles className="h-4 w-4 text-[#c9922a] group-hover:text-white transition-colors animate-pulse" />
+                <span>View Payout Milestones & Detailed Benefits</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto rounded-2xl">
+              <DialogHeader>
+                <DialogTitle className="font-display text-lg font-bold text-[#0c142c] text-left">
+                  {LIC_PLAN_LABELS[state.plan]} - Benefits & Milestones
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground text-left">
+                  Illustrative breakdown for Age {state.age}, Sum Assured ₹{formatINR(state.sumAssured)}, Term {state.policyTerm} years.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="relative border-l border-neutral-200 ml-4 pl-6 space-y-6 my-6 text-left">
+                {getPlanMilestones(
+                  state.plan,
+                  state.age,
+                  state.sumAssured,
+                  state.policyTerm,
+                  state.premiumPayingTerm,
+                  result.annualPremium,
+                  result.totalPremium,
+                  result.maturityValue,
+                  result.bonusAmount
+                ).map((m, idx) => (
+                  <div key={idx} className="relative">
+                    <span className="absolute -left-[33px] top-0.5 flex h-[16px] w-[16px] items-center justify-center rounded-full border border-white bg-amber-500 text-white shadow-sm ring-4 ring-neutral-50">
+                      {m.type === "premium" && <Coins className="h-2.5 w-2.5" />}
+                      {m.type === "payout" && <Sparkles className="h-2.5 w-2.5" />}
+                      {m.type === "maturity" && <Gift className="h-2.5 w-2.5" />}
+                      {m.type === "milestone" && <MilestoneIcon className="h-2.5 w-2.5" />}
+                    </span>
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2 py-0.5 text-[9px] font-bold text-neutral-600 uppercase tracking-wider">
+                        Year {m.year} (Age {m.age})
+                      </span>
+                      <h4 className="mt-1 text-sm font-semibold text-neutral-800 flex items-center justify-between gap-4">
+                        <span>{m.title}</span>
+                        {m.amount && (
+                          <span className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md whitespace-nowrap">
+                            {m.amount}
+                          </span>
+                        )}
+                      </h4>
+                      <p className="mt-1 text-xs text-neutral-500 leading-relaxed">
+                        {m.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-xl bg-neutral-50 border border-neutral-200/60 p-4 text-xs text-neutral-600 text-left space-y-2">
+                <h5 className="font-semibold text-neutral-800 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" /> LIC Tax & Security Guarantees
+                </h5>
+                <p className="leading-relaxed">
+                  • <strong>Section 80C Benefit:</strong> Premiums paid are fully eligible for tax deduction under Section 80C.
+                </p>
+                <p className="leading-relaxed">
+                  • <strong>Section 10(10D) Exemption:</strong> Maturity amount and survival benefits are completely tax-free under Section 10(10D) of the Income Tax Act.
+                </p>
+                <p className="leading-relaxed">
+                  • <strong>Sovereign Guarantee:</strong> All LIC policies carry a full sovereign guarantee of the Government of India for the Sum Assured and accrued bonuses.
+                </p>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
 
         {state.plan === "jeevanUtsav" && (
           <div className="rounded-xl border border-[hsl(222,68%,22%)]/15 bg-[hsl(222,68%,98%)] p-4 text-xs text-[hsl(222,68%,25%)] space-y-1">
