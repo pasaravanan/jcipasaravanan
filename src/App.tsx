@@ -27,6 +27,7 @@ import AdminTestimonials from "./pages/admin/AdminTestimonials";
 import AdminProtectedRoute from "./components/admin/AdminProtectedRoute";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import VisitorTracker from "./components/VisitorTracker";
+import HelpBot from "./components/helpbot/HelpBot";
 
 const PublicSite = () => (
   <div className="flex min-h-screen flex-col">
@@ -48,6 +49,7 @@ const PublicSite = () => (
     </main>
     <Footer />
     <MobileBottomBar />
+    <HelpBot />
   </div>
 );
 
