@@ -523,7 +523,7 @@ export function downloadCalculatorPDF(p: PDFPayload) {
   }
 
   // 12. Add Page Numbers in footer center
-  const totalPages = doc.internal.getNumberOfPages();
+  const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
     doc.setTextColor(255, 255, 255);
