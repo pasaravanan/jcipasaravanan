@@ -585,7 +585,7 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
                     send(input);
                   }
                 }}
-                placeholder="Ask LifeCare AI about LIC plans, SIP calculators…"
+                placeholder="Ask LifeCare AI about LIC plans…"
                 className="max-h-28 flex-1 resize-none rounded-xl border border-slate-200 px-3.5 py-2.5 text-[13px] text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
               />
               <button
