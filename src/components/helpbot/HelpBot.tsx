@@ -28,8 +28,14 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const atBottomRef = useRef(true);
+  const targetRef = useRef("");
+  const shownRef = useRef("");
+  const rafRef = useRef<number | null>(null);
+  const [streaming, setStreaming] = useState(false);
 
   useEffect(() => {
+    if (!atBottomRef.current) return;
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
@@ -37,13 +43,42 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
+
+  // Reveal buffered tokens a few characters per frame -> smooth ChatGPT-style typing.
+  const startTypewriter = () => {
+    if (rafRef.current) return;
+    const tick = () => {
+      const target = targetRef.current;
+      const shown = shownRef.current;
+      if (shown.length < target.length) {
+        const remaining = target.length - shown.length;
+        const step = Math.max(2, Math.ceil(remaining / 12));
+        shownRef.current = target.slice(0, shown.length + step);
+        setMessages((prev) => {
+          const next = [...prev];
+          next[next.length - 1] = { role: "assistant", content: shownRef.current };
+          return next;
+        });
+        rafRef.current = requestAnimationFrame(tick);
+        return;
+      }
+      rafRef.current = null;
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
   const send = async (text: string) => {
     const question = text.trim();
     if (!question || loading) return;
     setInput("");
+    atBottomRef.current = true;
+    targetRef.current = "";
+    shownRef.current = "";
     const history: Msg[] = [...messages, { role: "user", content: question }];
     setMessages([...history, { role: "assistant", content: "" }]);
     setLoading(true);
+    setStreaming(false);
 
     try {
       const res = await fetch(ENDPOINT, {
@@ -67,6 +102,18 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
+        targetRef.current = acc;
+        if (!streaming && acc.trim()) setStreaming(true);
+        startTypewriter();
+      }
+      // flush any remaining buffered text
+      targetRef.current = acc;
+      shownRef.current = acc;
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      if (acc.trim()) {
         setMessages((prev) => {
           const next = [...prev];
           next[next.length - 1] = { role: "assistant", content: acc };
@@ -94,6 +141,7 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
       });
     } finally {
       setLoading(false);
+      setStreaming(false);
       inputRef.current?.focus();
     }
   };
