@@ -23,7 +23,7 @@ const FALLBACK_POSTS: Post[] = [
     media_type: "VIDEO",
     media_url: "",
     thumbnail_url: "https://images.unsplash.com/photo-1544377193-33dcf4d68fb5?w=500&auto=format&fit=crop",
-    permalink: "https://www.instagram.com/licpasaravanan",
+    permalink: "https://www.instagram.com/pasaravananlifecarecenter",
     timestamp: new Date().toISOString(),
   },
   {
@@ -32,7 +32,7 @@ const FALLBACK_POSTS: Post[] = [
     media_type: "VIDEO",
     media_url: "",
     thumbnail_url: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=500&auto=format&fit=crop",
-    permalink: "https://www.instagram.com/licpasaravanan",
+    permalink: "https://www.instagram.com/pasaravananlifecarecenter",
     timestamp: new Date().toISOString(),
   },
   {
@@ -41,7 +41,7 @@ const FALLBACK_POSTS: Post[] = [
     media_type: "VIDEO",
     media_url: "",
     thumbnail_url: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=500&auto=format&fit=crop",
-    permalink: "https://www.instagram.com/licpasaravanan",
+    permalink: "https://www.instagram.com/pasaravananlifecarecenter",
     timestamp: new Date().toISOString(),
   },
   {
@@ -50,7 +50,7 @@ const FALLBACK_POSTS: Post[] = [
     media_type: "VIDEO",
     media_url: "",
     thumbnail_url: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=500&auto=format&fit=crop",
-    permalink: "https://www.instagram.com/licpasaravanan",
+    permalink: "https://www.instagram.com/pasaravananlifecarecenter",
     timestamp: new Date().toISOString(),
   },
   {
@@ -59,7 +59,7 @@ const FALLBACK_POSTS: Post[] = [
     media_type: "VIDEO",
     media_url: "",
     thumbnail_url: "https://images.unsplash.com/photo-1473186578172-c141e6798cf4?w=500&auto=format&fit=crop",
-    permalink: "https://www.instagram.com/licpasaravanan",
+    permalink: "https://www.instagram.com/pasaravananlifecarecenter",
     timestamp: new Date().toISOString(),
   },
   {
@@ -68,7 +68,7 @@ const FALLBACK_POSTS: Post[] = [
     media_type: "VIDEO",
     media_url: "",
     thumbnail_url: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=500&auto=format&fit=crop",
-    permalink: "https://www.instagram.com/licpasaravanan",
+    permalink: "https://www.instagram.com/pasaravananlifecarecenter",
     timestamp: new Date().toISOString(),
   }
 ];
@@ -136,7 +136,7 @@ function VideoModal({ post, onClose }: { post: Post; onClose: () => void }) {
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/5">
             <div className="flex items-center gap-2">
               <Instagram className="h-4 w-4 text-pink-400" />
-              <span className="text-xs font-semibold text-white">@licpasaravanan</span>
+              <span className="text-xs font-semibold text-white">@pasaravananlifecarecenter</span>
             </div>
             <button onClick={onClose} className="rounded-full p-1.5 text-white/60 hover:bg-white/10 hover:text-white">
               <X className="h-5 w-5" />
@@ -322,7 +322,7 @@ export default function InstagramFeed() {
           >
             <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-pink-500/10 px-4 py-1.5 border border-pink-500/20 shadow-xs">
               <Instagram className="h-4 w-4 text-pink-500" />
-              <span className="text-xs font-semibold text-pink-700">@licpasaravanan</span>
+              <span className="text-xs font-semibold text-pink-700">@pasaravananlifecarecenter</span>
             </div>
             <h2 className="font-display text-3xl font-normal text-[hsl(222,68%,17%)] sm:text-4xl md:text-5xl">
               Watch Our Latest <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-semibold">Reels</span>
@@ -343,12 +343,12 @@ export default function InstagramFeed() {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-purple-500 via-pink-500 to-orange-400 text-white shadow-md shadow-pink-500/20">
                 <Instagram className="h-7 w-7" />
               </div>
-              <h3 className="font-display text-2xl font-normal text-[hsl(222,68%,17%)] mb-2">Follow @licpasaravanan</h3>
+              <h3 className="font-display text-2xl font-normal text-[hsl(222,68%,17%)] mb-2">Follow @pasaravananlifecarecenter</h3>
               <p className="text-sm text-[hsl(215,16%,45%)] mb-6 leading-relaxed">
                 Stay updated with mutual fund analysis, LIC updates, and useful financial tips by joining our online community directly on Instagram!
               </p>
               <a
-                href="https://www.instagram.com/licpasaravanan"
+                href="https://www.instagram.com/pasaravananlifecarecenter"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:scale-[1.02] hover:shadow-lg transition-all"
@@ -397,7 +397,7 @@ export default function InstagramFeed() {
           {posts.length > 0 && (
             <div className="mt-12 text-center">
               <a
-                href="https://www.instagram.com/licpasaravanan"
+                href="https://www.instagram.com/pasaravananlifecarecenter"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-pink-500/20 hover:scale-105 transition-transform"

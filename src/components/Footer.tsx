@@ -1,4 +1,4 @@
-import { Phone, Mail, MapPin, MessageCircle } from "lucide-react";
+import { Phone, Mail, MapPin, MessageCircle, Instagram } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const quickLinks = [
@@ -73,6 +73,16 @@ const Footer = () => (
             aria-label="WhatsApp"
           >
             <MessageCircle size={15} className="text-[#25d366]" />
+          </a>
+          <a
+            href="https://www.instagram.com/pasaravananlifecarecenter"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl transition-all hover:scale-110"
+            style={{ background: "rgba(225,48,108,0.15)", border: "1px solid rgba(225,48,108,0.25)" }}
+            aria-label="Instagram"
+          >
+            <Instagram size={15} className="text-[#e1306c]" />
           </a>
         </div>
       </div>

@@ -23,6 +23,7 @@ jobs:
           echo 'VITE_SUPABASE_PROJECT_ID="zakdypwlmpusslvmnmds"' >> .env
           echo 'VITE_SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpha2R5cHdsbXB1c3Nsdm1ubWRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4MDcxNzQsImV4cCI6MjA5ODM4MzE3NH0.Ladn11duuuRUiJ3cr3DWYCfI9fIfwlsV7IWMQqbAaYg"' >> .env
           echo 'VITE_SUPABASE_URL="https://zakdypwlmpusslvmnmds.supabase.co"' >> .env
+          echo "VITE_OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}" >> .env
           echo "VITE_INSTAGRAM_USER_ID=${{ secrets.INSTAGRAM_USER_ID }}" >> .env
           echo "VITE_INSTAGRAM_ACCESS_TOKEN=${{ secrets.INSTAGRAM_ACCESS_TOKEN }}" >> .env
 

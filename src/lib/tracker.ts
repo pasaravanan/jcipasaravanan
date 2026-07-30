@@ -1,5 +1,5 @@
-// Lightweight visitor tracker — talks to the `track-visit` edge function.
-const FN_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/track-visit`;
+const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID || "zakdypwlmpusslvmnmds";
+const FN_URL = `https://${PROJECT_ID}.supabase.co/functions/v1/track-visit`;
 
 const VISITOR_KEY = "lv_visitor_id";
 const SESSION_KEY = "lv_session_id";
