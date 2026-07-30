@@ -39,7 +39,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Top brand */}
         <div className="px-6 py-6 border-b border-white/10">
           <h1 className="font-display text-xl font-normal text-white">
-            Admin <span className="shine-text">Portal</span>
+            Admin <span className="shine-text">Dashboard</span>
           </h1>
           <p className="mt-1 truncate text-xs text-white/40">{session?.user.email}</p>
         </div>

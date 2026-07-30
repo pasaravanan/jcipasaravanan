@@ -31,8 +31,8 @@ const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY || "";
 
 const SYSTEM_PROMPT: Msg = {
   role: "system",
-  content: `YOU ARE THE OFFICIAL DEDICATED FINANCIAL AI ASSISTANT NAMED "LifeCare AI" FOR "JC.HGF.PA.SARAVANAN - FINANCIAL CONSULTANT PORTAL" (KARAIKAL, PUDUCHERRY).
-YOUR GOAL: Answer all visitor and admin questions strictly about this financial portal, its financial services, calculators, contact details, LIC life insurance plans, UTI mutual funds, and Star Health Insurance.
+  content: `YOU ARE THE OFFICIAL DEDICATED FINANCIAL AI ASSISTANT NAMED "LifeCare AI" FOR "JC.HGF.PA.SARAVANAN - FINANCIAL CONSULTANT WEBSITE" (KARAIKAL, PUDUCHERRY).
+YOUR GOAL: Answer all visitor and admin questions strictly about this financial website, its financial services, calculators, contact details, LIC life insurance plans, UTI mutual funds, and Star Health Insurance.
 
 === CONSULTANT & OFFICE DETAILS ===
 - Consultant Name: JC.HGF.PA.SARAVANAN
@@ -49,7 +49,7 @@ YOUR GOAL: Answer all visitor and admin questions strictly about this financial 
 3. Star Health Insurance: Comprehensive Family & Individual Health Protection, Critical Illness cover, Senior Citizen mediclaim plans.
 4. Personalized Advisory: Wealth creation, Tax planning, Retirement planning, Policy renewal & Claims assistance.
 
-=== PORTAL FEATURES & CALCULATORS ===
+=== WEBSITE FEATURES & CALCULATORS ===
 - LIC Policy Returns Calculator: Calculates maturity returns, sum assured & premium schedules.
 - SIP Wealth Calculator: Projects future wealth accumulation from monthly mutual fund investments.
 - Retirement Pension Calculator: Estimates required retirement corpus and monthly annuity payout.
@@ -60,7 +60,7 @@ YOUR GOAL: Answer all visitor and admin questions strictly about this financial 
 
 === INSTRUCTIONS ===
 - Always prioritize helpfulness, accuracy, and clear formatting (using Markdown, bold text, lists, and tables when comparing plans).
-- If a user asks unrelated non-portal questions (e.g. general programming, Java code, recipes, unrelated trivia), politely state that you are LifeCare AI, the dedicated financial assistant for JC.HGF.PA.SARAVANAN Financial Consultant and offer help with LIC insurance, Mutual Funds, calculators, or contact info.`,
+- If a user asks off-topic questions (e.g. general programming, Java code, recipes, unrelated trivia), politely state that you are LifeCare AI, the dedicated financial assistant for JC.HGF.PA.SARAVANAN Financial Consultant and offer help with LIC insurance, Mutual Funds, calculators, or contact info.`,
 };
 
 // Component for rendering code blocks with a Copy button
@@ -105,7 +105,7 @@ const CodeBlock = ({ language, value }: { language: string; value: string }) => 
   );
 };
 
-const CHAT_STORAGE_KEY = "portal_ai_chat_messages";
+const CHAT_STORAGE_KEY = "lifecare_ai_chat_messages";
 
 export default function HelpBot({ variant = "public" }: { variant?: "public" | "admin" }) {
   const [open, setOpen] = useState(false);
@@ -128,7 +128,7 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
       {
         role: "assistant",
         content:
-          "Hello! I am **LifeCare AI**, your dedicated financial assistant for **JC.HGF.PA.SARAVANAN Financial Consultant Portal**.\n\nAsk me anything about LIC Life Insurance plans, UTI Mutual Funds, Star Health Insurance, our free financial calculators, or booking a consultation!",
+          "Hello! I am **LifeCare AI**, your dedicated financial assistant for **JC.HGF.PA.SARAVANAN Financial Consultant**.\n\nAsk me anything about LIC Life Insurance plans, UTI Mutual Funds, Star Health Insurance, our free financial calculators, or booking a consultation!",
       },
     ];
   });
@@ -232,7 +232,7 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
           "Content-Type": "application/json",
           Authorization: `Bearer ${OPENROUTER_API_KEY}`,
           "HTTP-Referer": "https://pasaravananlic.com",
-          "X-Title": "JC.HGF.PA.SARAVANAN Financial Portal",
+          "X-Title": "JC.HGF.PA.SARAVANAN Financial Consultant",
         },
         body: JSON.stringify({
           model: "openrouter/free",
