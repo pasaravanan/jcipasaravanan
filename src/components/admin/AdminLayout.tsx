@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminSession } from "@/hooks/useAdmin";
 import { toast } from "sonner";
+import HelpBot from "@/components/helpbot/HelpBot";
 
 const items = [
   { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -153,6 +154,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
       </div>
+
+      <HelpBot variant="admin" />
     </div>
   );
 }
