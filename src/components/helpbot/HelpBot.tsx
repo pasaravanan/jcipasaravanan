@@ -188,9 +188,24 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
             </div>
 
             {/* Messages */}
-            <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-[#fafbff] px-3 py-4">
-              {messages.map((m, i) => (
-                <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div
+              ref={scrollRef}
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+              }}
+              className="flex-1 space-y-3 overflow-y-auto bg-[#fafbff] px-3 py-4"
+            >
+              {messages.map((m, i) => {
+                const isLast = i === messages.length - 1;
+                return (
+                <motion.div
+                  key={i}
+                  initial={m.role === "user" ? { opacity: 0, y: 6 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                >
                   {m.role === "user" ? (
                     <div
                       className="max-w-[85%] rounded-2xl rounded-br-sm px-3.5 py-2 text-[13px] text-white shadow-sm"
@@ -203,16 +218,22 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
                       {m.content ? (
                         <div className="prose prose-sm max-w-none prose-headings:font-semibold prose-headings:text-[hsl(222,68%,17%)] prose-p:my-1.5 prose-li:my-0.5 prose-strong:text-[hsl(222,68%,17%)] prose-a:text-[hsl(38,71%,40%)] prose-table:text-[12px]">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                          {isLast && loading && (
+                            <span className="ml-0.5 inline-block h-[14px] w-[7px] translate-y-[2px] animate-pulse rounded-sm bg-[hsl(222,68%,17%)]" />
+                          )}
                         </div>
                       ) : (
-                        <span className="flex items-center gap-2 text-neutral-500">
-                          <Loader2 size={13} className="animate-spin" /> Thinking…
+                        <span className="flex items-center gap-1.5 text-neutral-500">
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.2s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.1s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400" />
                         </span>
                       )}
                     </div>
                   )}
-                </div>
-              ))}
+                </motion.div>
+                );
+              })}
 
               {messages.length === 1 && (
                 <div className="flex flex-wrap gap-2 pt-2">
