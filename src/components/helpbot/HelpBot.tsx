@@ -28,8 +28,14 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const atBottomRef = useRef(true);
+  const targetRef = useRef("");
+  const shownRef = useRef("");
+  const rafRef = useRef<number | null>(null);
+  const [streaming, setStreaming] = useState(false);
 
   useEffect(() => {
+    if (!atBottomRef.current) return;
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
@@ -37,13 +43,42 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
+
+  // Reveal buffered tokens a few characters per frame -> smooth ChatGPT-style typing.
+  const startTypewriter = () => {
+    if (rafRef.current) return;
+    const tick = () => {
+      const target = targetRef.current;
+      const shown = shownRef.current;
+      if (shown.length < target.length) {
+        const remaining = target.length - shown.length;
+        const step = Math.max(2, Math.ceil(remaining / 12));
+        shownRef.current = target.slice(0, shown.length + step);
+        setMessages((prev) => {
+          const next = [...prev];
+          next[next.length - 1] = { role: "assistant", content: shownRef.current };
+          return next;
+        });
+        rafRef.current = requestAnimationFrame(tick);
+        return;
+      }
+      rafRef.current = null;
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
   const send = async (text: string) => {
     const question = text.trim();
     if (!question || loading) return;
     setInput("");
+    atBottomRef.current = true;
+    targetRef.current = "";
+    shownRef.current = "";
     const history: Msg[] = [...messages, { role: "user", content: question }];
     setMessages([...history, { role: "assistant", content: "" }]);
     setLoading(true);
+    setStreaming(false);
 
     try {
       const res = await fetch(ENDPOINT, {
@@ -67,6 +102,18 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
+        targetRef.current = acc;
+        if (!streaming && acc.trim()) setStreaming(true);
+        startTypewriter();
+      }
+      // flush any remaining buffered text
+      targetRef.current = acc;
+      shownRef.current = acc;
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      if (acc.trim()) {
         setMessages((prev) => {
           const next = [...prev];
           next[next.length - 1] = { role: "assistant", content: acc };
@@ -94,6 +141,7 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
       });
     } finally {
       setLoading(false);
+      setStreaming(false);
       inputRef.current?.focus();
     }
   };
@@ -140,9 +188,24 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
             </div>
 
             {/* Messages */}
-            <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-[#fafbff] px-3 py-4">
-              {messages.map((m, i) => (
-                <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div
+              ref={scrollRef}
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+              }}
+              className="flex-1 space-y-3 overflow-y-auto bg-[#fafbff] px-3 py-4"
+            >
+              {messages.map((m, i) => {
+                const isLast = i === messages.length - 1;
+                return (
+                <motion.div
+                  key={i}
+                  initial={m.role === "user" ? { opacity: 0, y: 6 } : false}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                >
                   {m.role === "user" ? (
                     <div
                       className="max-w-[85%] rounded-2xl rounded-br-sm px-3.5 py-2 text-[13px] text-white shadow-sm"
@@ -155,16 +218,22 @@ export default function HelpBot({ variant = "public" }: { variant?: "public" | "
                       {m.content ? (
                         <div className="prose prose-sm max-w-none prose-headings:font-semibold prose-headings:text-[hsl(222,68%,17%)] prose-p:my-1.5 prose-li:my-0.5 prose-strong:text-[hsl(222,68%,17%)] prose-a:text-[hsl(38,71%,40%)] prose-table:text-[12px]">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                          {isLast && loading && (
+                            <span className="ml-0.5 inline-block h-[14px] w-[7px] translate-y-[2px] animate-pulse rounded-sm bg-[hsl(222,68%,17%)]" />
+                          )}
                         </div>
                       ) : (
-                        <span className="flex items-center gap-2 text-neutral-500">
-                          <Loader2 size={13} className="animate-spin" /> Thinking…
+                        <span className="flex items-center gap-1.5 text-neutral-500">
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.2s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.1s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400" />
                         </span>
                       )}
                     </div>
                   )}
-                </div>
-              ))}
+                </motion.div>
+                );
+              })}
 
               {messages.length === 1 && (
                 <div className="flex flex-wrap gap-2 pt-2">
