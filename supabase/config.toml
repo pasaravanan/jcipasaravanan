@@ -1,1 +1,10 @@
-project_id = "zakdypwlmpusslvmnmds"
+project_id = "wgxuligmeqhfamkxkaiu"
+
+[functions.ig-webhook]
+verify_jwt = false
+
+[functions.ig-oauth]
+verify_jwt = false
+
+[functions.ig-send-dm]
+verify_jwt = false

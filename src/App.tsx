@@ -26,6 +26,17 @@ import AdminInstagram from "./pages/admin/AdminInstagram";
 import AdminTestimonials from "./pages/admin/AdminTestimonials";
 import AdminProtectedRoute from "./components/admin/AdminProtectedRoute";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import OverviewPage from "./pages/admin/instagram-automation/OverviewPage";
+import AccountPage from "./pages/admin/instagram-automation/AccountPage";
+import ReelsPage from "./pages/admin/instagram-automation/ReelsPage";
+import VideoAnalysisPage from "./pages/admin/instagram-automation/VideoAnalysisPage";
+import KnowledgeBasePage from "./pages/admin/instagram-automation/KnowledgeBasePage";
+import DmTemplatesPage from "./pages/admin/instagram-automation/DmTemplatesPage";
+import CommentAutomationPage from "./pages/admin/instagram-automation/CommentAutomationPage";
+import LeadsPage from "./pages/admin/instagram-automation/LeadsPage";
+import FollowUpsPage from "./pages/admin/instagram-automation/FollowUpsPage";
+import AutomationAnalyticsPage from "./pages/admin/instagram-automation/AnalyticsPage";
+import SettingsPage from "./pages/admin/instagram-automation/SettingsPage";
 import VisitorTracker from "./components/VisitorTracker";
 import HelpBot from "./components/helpbot/HelpBot";
 
@@ -86,6 +97,17 @@ const App = () => (
           path="/admin/analytics"
           element={<AdminProtectedRoute><AdminAnalytics /></AdminProtectedRoute>}
         />
+        <Route path="/admin/instagram-automation" element={<AdminProtectedRoute><OverviewPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/account" element={<AdminProtectedRoute><AccountPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/reels" element={<AdminProtectedRoute><ReelsPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/analysis" element={<AdminProtectedRoute><VideoAnalysisPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/knowledge-base" element={<AdminProtectedRoute><KnowledgeBasePage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/templates" element={<AdminProtectedRoute><DmTemplatesPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/comments" element={<AdminProtectedRoute><CommentAutomationPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/leads" element={<AdminProtectedRoute><LeadsPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/follow-ups" element={<AdminProtectedRoute><FollowUpsPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/analytics" element={<AdminProtectedRoute><AutomationAnalyticsPage /></AdminProtectedRoute>} />
+        <Route path="/admin/instagram-automation/settings" element={<AdminProtectedRoute><SettingsPage /></AdminProtectedRoute>} />
         <Route path="*" element={<PublicSite />} />
       </Routes>
     </BrowserRouter>

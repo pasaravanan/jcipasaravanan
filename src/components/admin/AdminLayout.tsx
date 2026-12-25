@@ -1,5 +1,28 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Upload, Images, Instagram, LogOut, Menu, X, MessageSquare, BarChart3 } from "lucide-react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Upload,
+  Images,
+  Instagram,
+  LogOut,
+  Menu,
+  X,
+  MessageSquare,
+  BarChart3,
+  ChevronDown,
+  ChevronRight,
+  Sparkles,
+  Link2,
+  Film,
+  Mic,
+  BookOpen,
+  MessageSquareText,
+  Zap,
+  Users,
+  CalendarClock,
+  LineChart,
+  Settings,
+} from "lucide-react";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminSession } from "@/hooks/useAdmin";
@@ -15,16 +38,92 @@ const items = [
   { to: "/admin/testimonials", label: "Manage Reviews", icon: MessageSquare },
 ];
 
+const igAutomationItems = [
+  { to: "/admin/instagram-automation", label: "Overview", icon: Sparkles, end: true },
+  { to: "/admin/instagram-automation/account", label: "Connected Account", icon: Link2 },
+  { to: "/admin/instagram-automation/reels", label: "Reel Management", icon: Film },
+  { to: "/admin/instagram-automation/analysis", label: "AI Video Analysis", icon: Mic },
+  { to: "/admin/instagram-automation/knowledge-base", label: "Knowledge Base", icon: BookOpen },
+  { to: "/admin/instagram-automation/templates", label: "DM Templates", icon: MessageSquareText },
+  { to: "/admin/instagram-automation/comments", label: "Comment Automation", icon: Zap },
+  { to: "/admin/instagram-automation/leads", label: "Customer Leads", icon: Users },
+  { to: "/admin/instagram-automation/follow-ups", label: "Follow-up Management", icon: CalendarClock },
+  { to: "/admin/instagram-automation/analytics", label: "Analytics", icon: LineChart },
+  { to: "/admin/instagram-automation/settings", label: "Automation Settings", icon: Settings },
+];
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { session } = useAdminSession();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [igOpen, setIgOpen] = useState(location.pathname.startsWith("/admin/instagram-automation") || true);
 
   const logout = async () => {
     await supabase.auth.signOut();
     toast.success("Logged out");
     navigate("/");
   };
+
+  const renderNavLinks = (closeDrawer?: () => void) => (
+    <>
+      {items.map((it) => (
+        <NavLink
+          key={it.to}
+          to={it.to}
+          onClick={closeDrawer}
+          className={({ isActive }) =>
+            `flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition duration-200 ${
+              isActive
+                ? "bg-gradient-to-r from-[hsl(38,71%,47%)] to-[hsl(38,78%,56%)] text-white shadow-lg shadow-yellow-600/10"
+                : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`
+          }
+        >
+          <it.icon className="h-4 w-4 shrink-0" />
+          {it.label}
+        </NavLink>
+      ))}
+
+      {/* Instagram Automation collapsible section */}
+      <div className="pt-3 mt-3 border-t border-white/10">
+        <button
+          type="button"
+          onClick={() => setIgOpen((v) => !v)}
+          className="flex w-full items-center justify-between rounded-xl px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-amber-400/90 hover:bg-white/5 transition"
+        >
+          <span className="flex items-center gap-2">
+            <Instagram className="h-3.5 w-3.5" />
+            Instagram Automation
+          </span>
+          {igOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+        </button>
+
+        {igOpen && (
+          <div className="mt-1.5 space-y-1 pl-2">
+            {igAutomationItems.map((it) => (
+              <NavLink
+                key={it.to}
+                to={it.to}
+                end={it.end}
+                onClick={closeDrawer}
+                className={({ isActive }) =>
+                  `flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-medium transition duration-200 ${
+                    isActive
+                      ? "bg-gradient-to-r from-[hsl(38,71%,47%)] to-[hsl(38,78%,56%)] text-white shadow"
+                      : "text-white/55 hover:bg-white/5 hover:text-white"
+                  }`
+                }
+              >
+                <it.icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{it.label}</span>
+              </NavLink>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
 
   return (
     <div className="flex h-screen overflow-hidden bg-neutral-50 bg-mesh-dots">
@@ -45,23 +144,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* Navigation list */}
-        <nav className="flex-1 space-y-2.5 p-4 overflow-y-auto">
-          {items.map((it) => (
-            <NavLink
-              key={it.to}
-              to={it.to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition duration-200 ${
-                  isActive
-                    ? "bg-gradient-to-r from-[hsl(38,71%,47%)] to-[hsl(38,78%,56%)] text-white shadow-lg shadow-yellow-600/10"
-                    : "text-white/60 hover:bg-white/5 hover:text-white"
-                }`
-              }
-            >
-              <it.icon className="h-4.5 w-4.5" />
-              {it.label}
-            </NavLink>
-          ))}
+        <nav className="flex-1 space-y-1.5 p-4 overflow-y-auto">
+          {renderNavLinks()}
         </nav>
 
         {/* Bottom logout area */}
@@ -91,24 +175,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </button>
             </div>
             
-            <nav className="flex-1 space-y-2">
-              {items.map((it) => (
-                <NavLink
-                  key={it.to}
-                  to={it.to}
-                  onClick={() => setOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                      isActive
-                        ? "bg-gradient-to-r from-[hsl(38,71%,47%)] to-[hsl(38,78%,56%)] text-white shadow"
-                        : "text-white/60 hover:bg-white/5 hover:text-white"
-                    }`
-                  }
-                >
-                  <it.icon className="h-4.5 w-4.5" />
-                  {it.label}
-                </NavLink>
-              ))}
+            <nav className="flex-1 space-y-1.5 overflow-y-auto">
+              {renderNavLinks(() => setOpen(false))}
             </nav>
 
             <button

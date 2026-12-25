@@ -1,4 +1,4 @@
-﻿import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const FB_API = 'https://graph.facebook.com/v25.0'
@@ -246,12 +246,33 @@ Deno.serve(async (req) => {
     let activeUserId = ''
     let activeConfig: InstagramConfig | null = null
 
-    const { data: dbConfigRow } = await dbClient
+    // Prefer secure server-side instagram_accounts table first
+    const { data: igAccount } = await dbClient
+      .from('instagram_accounts')
+      .select('ig_user_id,access_token,app_id,app_secret,token_expires_at,updated_at')
+      .eq('status', 'connected')
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    if (igAccount?.access_token && igAccount?.ig_user_id) {
+      activeToken = igAccount.access_token
+      activeUserId = igAccount.ig_user_id
+      activeConfig = {
+        access_token: igAccount.access_token,
+        user_id: igAccount.ig_user_id,
+        app_id: igAccount.app_id || undefined,
+        app_secret: igAccount.app_secret || undefined,
+        expires_at: igAccount.token_expires_at,
+        updated_at: igAccount.updated_at,
+      }
+    }
+
+    const { data: dbConfigRow } = !activeToken ? await dbClient
       .from('instagram_embeds')
       .select('post_url')
       .eq('display_order', -10)
-      .eq('is_active', false)
-      .maybeSingle()
+      .maybeSingle() : { data: null }
 
     if (dbConfigRow) {
       try {

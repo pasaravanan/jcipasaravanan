@@ -1,4 +1,4 @@
-const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID || "zakdypwlmpusslvmnmds";
+const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID || "wgxuligmeqhfamkxkaiu";
 const FN_URL = `https://${PROJECT_ID}.supabase.co/functions/v1/track-visit`;
 
 const VISITOR_KEY = "lv_visitor_id";

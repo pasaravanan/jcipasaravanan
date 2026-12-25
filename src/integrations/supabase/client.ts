@@ -2,8 +2,8 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const DEFAULT_SUPABASE_URL = "https://zakdypwlmpusslvmnmds.supabase.co";
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpha2R5cHdsbXB1c3Nsdm1ubWRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4MDcxNzQsImV4cCI6MjA5ODM4MzE3NH0.Ladn11duuuRUiJ3cr3DWYCfI9fIfwlsV7IWMQqbAaYg";
+const DEFAULT_SUPABASE_URL = "https://wgxuligmeqhfamkxkaiu.supabase.co";
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5ngWIn54pWIhVSejQ1u9AA_en4_O6xG";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || DEFAULT_SUPABASE_PUBLISHABLE_KEY;

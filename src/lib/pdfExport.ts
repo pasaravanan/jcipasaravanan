@@ -194,6 +194,66 @@ function getPlanDetails(brand: string, title: string): PlanDetails | null {
       ]
     };
   }
+  if (t.includes("cancer") || t.includes("908")) {
+    return {
+      summary: "LIC's New Cancer Cover (Plan 908) is a non-participating pure-risk health plan providing dedicated financial protection upon diagnosis of covered cancer stages.",
+      features: [
+        "Stage-Based Benefit: Covers early and major stage cancer diagnoses per official policy terms.",
+        "Complements Health Insurance: Helps support non-hospitalization and recovery expenses.",
+        "Verify Official Brochure: Confirm latest UIN, waiting periods, and exclusions on licindia.in."
+      ]
+    };
+  }
+  if (t.includes("health shield") || t.includes("907")) {
+    return {
+      summary: "LIC's Health Shield (Plan 907) is a non-participating fixed-benefit family health plan.",
+      features: [
+        "Fixed-Benefit Payouts: Pays defined benefit amounts per official plan schedule independent of actual hospital bills.",
+        "Family Coverage: Designed for individual or family health protection planning.",
+        "Verify Official Brochure: Confirm UIN 512N369V01, waiting periods, and covered procedures on licindia.in."
+      ]
+    };
+  }
+  if (t.includes("dhara") || t.includes("892")) {
+    return {
+      summary: "LIC's New Jeevan Dhara-II (Plan 892) is a non-participating deferred annuity pension plan for retirement income.",
+      features: [
+        "Flexible Deferment: Align guaranteed pension payouts with your retirement milestone.",
+        "Annuity Options: Regular lifelong pension options locked at inception.",
+        "Verify Official Brochure: Confirm latest annuity rates and eligibility on licindia.in."
+      ]
+    };
+  }
+  if (t.includes("raksha") || t.includes("894")) {
+    return {
+      summary: "LIC's Jeevan Raksha (Plan 894) is a non-participating pure-risk term insurance plan focused on family protection.",
+      features: [
+        "Pure Risk Protection: Safeguards dependents financially against income loss.",
+        "Flexible Cover: Structured term protection tailored to breadwinners.",
+        "Verify Official Brochure: Confirm exact rates, riders, and eligibility on licindia.in."
+      ]
+    };
+  }
+  if (t.includes("platinum") || t.includes("770")) {
+    return {
+      summary: "LIC's Bima Platinum (Plan 770) is a non-participating limited-premium savings plan.",
+      features: [
+        "Limited Premium Term: Shorter payment commitment with longer life cover.",
+        "Savings + Protection: Structured long-term family financial planning.",
+        "Verify Official Brochure: Confirm exact guaranteed benefits and terms on licindia.in."
+      ]
+    };
+  }
+  if (t.includes("890") || t.includes("new bima jyoti")) {
+    return {
+      summary: "LIC's New Bima Jyoti (Plan 890) is the updated limited-premium savings endowment plan.",
+      features: [
+        "Predictable Savings: Structured additions with disciplined long-term accumulation.",
+        "Family Risk Cover: Active protection throughout the policy duration.",
+        "Verify Official Brochure: Confirm latest addition rates and UIN on licindia.in."
+      ]
+    };
+  }
 
   // Fallback for standard endowment/moneyback plans
   const planLabel = t.includes("moneyback") ? "Money Back" : t.includes("labh") ? "Jeevan Labh" : "Endowment Assurance";
