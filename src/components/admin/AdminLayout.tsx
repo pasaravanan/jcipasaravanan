@@ -23,7 +23,7 @@ import {
   LineChart,
   Settings,
 } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminSession } from "@/hooks/useAdmin";
 import { toast } from "sonner";
@@ -57,7 +57,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const [igOpen, setIgOpen] = useState(location.pathname.startsWith("/admin/instagram-automation") || true);
+  const [igOpen, setIgOpen] = useState(() => {
+    const saved = sessionStorage.getItem("admin_ig_nav_open");
+    if (saved !== null) return saved === "true";
+    return true;
+  });
+  const navRef = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const saved = sessionStorage.getItem("admin_sidebar_scroll_top");
+    if (saved && navRef.current) {
+      navRef.current.scrollTop = Number(saved) || 0;
+    }
+  }, [location.pathname]);
+
+  const handleNavScroll = (e: React.UIEvent<HTMLElement>) => {
+    sessionStorage.setItem("admin_sidebar_scroll_top", String(e.currentTarget.scrollTop));
+  };
+
+  const toggleIgOpen = () => {
+    setIgOpen((v) => {
+      const next = !v;
+      sessionStorage.setItem("admin_ig_nav_open", String(next));
+      return next;
+    });
+  };
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -89,7 +113,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="pt-3 mt-3 border-t border-white/10">
         <button
           type="button"
-          onClick={() => setIgOpen((v) => !v)}
+          onClick={toggleIgOpen}
           className="flex w-full items-center justify-between rounded-xl px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-amber-400/90 hover:bg-white/5 transition"
         >
           <span className="flex items-center gap-2">
@@ -144,7 +168,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* Navigation list */}
-        <nav className="flex-1 space-y-1.5 p-4 overflow-y-auto">
+        <nav ref={navRef} onScroll={handleNavScroll} className="flex-1 space-y-1.5 p-4 overflow-y-auto">
           {renderNavLinks()}
         </nav>
 
