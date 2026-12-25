@@ -41,9 +41,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: supabase/setup-cli@v1
+      - uses: actions/setup-node@v4
         with:
-          version: latest
+          node-version: 22
+
+      - name: Install Supabase CLI (avoids GitHub release rate limit)
+        if: env.SUPABASE_ACCESS_TOKEN != ''
+        run: npm install -g supabase
 
       # Only runs if SUPABASE_ACCESS_TOKEN secret is set in GitHub
       - name: Deploy Supabase Edge Functions
