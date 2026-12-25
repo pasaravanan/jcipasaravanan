@@ -14,18 +14,15 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.11.0
+          node-version: 22
 
-      # Supabase public vars are hardcoded (anon key is safe to expose publicly)
-      # Instagram credentials come from GitHub Secrets (sensitive)
+      # Supabase public vars (publishable key is safe to expose publicly)
       - name: Create .env for build
         run: |
-          echo 'VITE_SUPABASE_PROJECT_ID="zakdypwlmpusslvmnmds"' >> .env
-          echo 'VITE_SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpha2R5cHdsbXB1c3Nsdm1ubWRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4MDcxNzQsImV4cCI6MjA5ODM4MzE3NH0.Ladn11duuuRUiJ3cr3DWYCfI9fIfwlsV7IWMQqbAaYg"' >> .env
-          echo 'VITE_SUPABASE_URL="https://zakdypwlmpusslvmnmds.supabase.co"' >> .env
+          echo 'VITE_SUPABASE_PROJECT_ID="wgxuligmeqhfamkxkaiu"' >> .env
+          echo 'VITE_SUPABASE_PUBLISHABLE_KEY="sb_publishable_5ngWIn54pWIhVSejQ1u9AA_en4_O6xG"' >> .env
+          echo 'VITE_SUPABASE_URL="https://wgxuligmeqhfamkxkaiu.supabase.co"' >> .env
           echo "VITE_OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}" >> .env
-          echo "VITE_INSTAGRAM_USER_ID=${{ secrets.INSTAGRAM_USER_ID }}" >> .env
-          echo "VITE_INSTAGRAM_ACCESS_TOKEN=${{ secrets.INSTAGRAM_ACCESS_TOKEN }}" >> .env
 
       - run: npm ci && npm run build
 
@@ -49,16 +46,8 @@ jobs:
           version: latest
 
       # Only runs if SUPABASE_ACCESS_TOKEN secret is set in GitHub
-      - name: Set Supabase secrets from GitHub Secrets
+      - name: Deploy Supabase Edge Functions
         if: env.SUPABASE_ACCESS_TOKEN != ''
         run: |
-          supabase secrets set \
-            INSTAGRAM_USER_ID=${{ secrets.INSTAGRAM_USER_ID }} \
-            INSTAGRAM_ACCESS_TOKEN=${{ secrets.INSTAGRAM_ACCESS_TOKEN }} \
-            --project-ref zakdypwlmpusslvmnmds
-
-      - name: Deploy instagram-feed function
-        if: env.SUPABASE_ACCESS_TOKEN != ''
-        run: |
-          supabase functions deploy instagram-feed \
-            --project-ref zakdypwlmpusslvmnmds
+          supabase functions deploy ig-oauth ig-webhook ig-sync-reels analyze-reel ig-send-dm instagram-feed \
+            --project-ref wgxuligmeqhfamkxkaiu --no-verify-jwt
